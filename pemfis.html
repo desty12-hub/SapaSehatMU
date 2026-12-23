@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SapaSehatMU — Catatan Pemeriksaan</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero-banner">
+    <img 
+        src="sapasehat.png" 
+    >
+</header>
+
+<main>
+<section class="card no-print">
+<h2>Input Data Pemeriksaan</h2>
+<form id="healthForm">
+<div class="section">Identitas Pasien</div>
+<div class="grid">
+<div><label for="NIK">NIK/ Nomor Induk Kependudukan</label><input id="NIK" required placeholder="Masukkan nomor identitas"></div>
+<div><label for="BPJS">Nomor BPJS</label><input id="BPJS" required placeholder="Masukkan nomor BPJS"></div>
+<div><label for="nama">Nama pasien</label><input id="nama" required placeholder="Nama lengkap"></div>
+<div><label for="usia">Usia (tahun)</label><input id="usia" type="number" min="0" max="120" placeholder="Contoh: 20"></div>
+<div><label for="jk">Jenis kelamin</label><select id="jk"><option value="">Pilih</option><option>Perempuan</option><option>Laki-laki</option></select></div>
+<div><label for="tanggal">Tanggal pemeriksaan</label><input id="tanggal" type="date" required></div>
+<div><label for="jam">Jam pemeriksaan</label><input id="jam" type="time"></div>
+</div>
+<div class="section">Vital Sign / Tanda-Tanda Vital</div>
+<div class="grid">
+<div><label for="suhu">Suhu tubuh (°C)</label><input id="suhu" type="number" min="25" max="45" step="0.1" placeholder="Contoh: 36.5"></div>
+<div><label for="nadi">Nadi (x/menit)</label><input id="nadi" type="number" min="0" placeholder="Contoh: 80"></div>
+<div><label for="rr">Frekuensi napas (x/menit)</label><input id="rr" type="number" min="0" placeholder="Contoh: 20"></div>
+<div><label for="spo2">SpO₂ (%)</label><input id="spo2" type="number" min="0" max="100" placeholder="Contoh: 98"></div>
+</div>
+<div class="section">Keterangan</div>
+<div><label for="catatan">Catatan Pasien</label><textarea id="catatan" rows="3" placeholder="Keluhan atau informasi pemeriksaan lainnya"></textarea></div>
+<div class="actions"><button class="primary" type="submit">Simpan pemeriksaan</button><button class="secondary" type="reset">Bersihkan form</button></div>
+</form>
+</section>
+
+<section class="card no-print">
+<h2>Riwayat Pemeriksaan</h2>
+<div class="table-wrap"><table><thead><tr><th>Pasien / Tanggal</th><th>Identitas</th><th>Tanda-Tanda Vital</th><th>Catatan</th><th>Aksi per Pasien</th></tr></thead><tbody id="records"><tr><td colspan="5" class="empty">Belum ada data pemeriksaan.</td></tr></tbody></table></div>
+</section>
+<section id="printArea" aria-label="Rekam medis untuk dicetak"></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+<script>
+const form = document.getElementById('healthForm');
+const fields = ['NIK','BPJS','nama','usia','jk','tanggal','jam','suhu','nadi','rr','spo2','catatan'];
+const labels = {
+ NIK:'NIK / Nomor Induk Kependudukan',BPJS : 'Nomor BPJS', nama:'Nama pasien', usia:'Usia', jk:'Jenis kelamin',
+ tanggal:'Tanggal pemeriksaan', jam:'Jam pemeriksaan', suhu:'Suhu tubuh', nadi:'Nadi',
+ rr:'Frekuensi napas', spo2:'SpO₂', catatan:'Catatan pasien'
+};
+document.getElementById('tanggal').value = new Date().toLocaleDateString('en-CA');
+
+function getRecords() {
+ try { return JSON.parse(localStorage.getItem('catatanKesehatan') || '[]'); }
+ catch { return []; }
+}
+function saveRecords(data) {
+ localStorage.setItem('catatanKesehatan', JSON.stringify(data));
+}
+function val(id) { return document.getElementById(id).value.trim(); }
+function show(value, unit='') {
+ return value !== undefined && value !== null && String(value) !== '' ? String(value) + unit : '—';
+}
+function safe(value) {
+ return String(value ?? '—').replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+ }[c]));
+}
+function reportHTML(record) {
+ const rows = [
+  ['NIK / Nomor Induk Kependudukan', record.NIK],
+  ['Nomor BPJS', record.BPJS],
+  ['Nama pasien', record.nama],
+  ['Usia', record.usia ? record.usia + ' tahun' : '—'],
+  ['Jenis kelamin', record.jk],
+  ['Tanggal pemeriksaan', record.tanggal],
+  ['Jam pemeriksaan', record.jam],
+  ['Suhu tubuh', show(record.suhu, ' °C')],
+  ['Nadi', show(record.nadi, ' x/menit')],
+  ['Frekuensi napas', show(record.rr, ' x/menit')],
+  ['SpO₂', show(record.spo2, '%')],
+  ['Catatan pasien', record.catatan]
+ ];
+ return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Rekam Medis - ${safe(record.nama)}</title>
+ <style>
+ body{font-family:Arial,sans-serif;color:#1f2937;margin:32px;line-height:1.5}
+ h1{text-align:center;font-size:22px;margin-bottom:4px} .sub{text-align:center;color:#64748b;margin:0 0 28px}
+ h2{font-size:16px;border-bottom:1px solid #cbd5e1;padding-bottom:8px}
+ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border:1px solid #cbd5e1;vertical-align:top}
+ th{width:34%;background:#f1f5f9}.foot{margin-top:35px;font-size:11px;color:#64748b}
+ @media print{body{margin:18mm} .foot{position:fixed;bottom:0}}
+ </style></head><body>
+ <h1>REKAM MEDIS PEMERIKSAAN KESEHATAN</h1><p class="sub">SapaSehatMU</p>
+ <h2>Data Pemeriksaan Pasien</h2><table>
+ ${rows.map(([label,value]) => `<tr><th>${safe(label)}</th><td>${safe(value || '—')}</td></tr>`).join('')}
+ </table>
+ <p class="foot">Dokumen ini dibuat dari data pemeriksaan yang diinput pada aplikasi Kesehatanmu.</p>
+ </body></html>`;
+}
+function filename(record) {
+ const name = (record.nama || 'pasien').normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'');
+ return `Rekam_Medis_${name || 'pasien'}_${record.tanggal || 'tanpa_tanggal'}`;
+}
+function downloadRecord(record) {
+ if (!window.jspdf || !window.jspdf.jsPDF) {
+  alert('Fitur PDF belum berhasil dimuat. Periksa koneksi internet, lalu muat ulang halaman.');
+  return;
+ }
+
+ const { jsPDF } = window.jspdf;
+ const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+ const pageWidth = doc.internal.pageSize.getWidth();
+ const margin = 16;
+
+ doc.setFont('helvetica', 'bold');
+ doc.setFontSize(16);
+ doc.text('REKAM MEDIS PEMERIKSAAN KESEHATAN', pageWidth / 2, 20, { align: 'center' });
+ doc.setFont('helvetica', 'normal');
+ doc.setFontSize(10);
+ doc.text('Kesehatanmu', pageWidth / 2, 27, { align: 'center' });
+ doc.setDrawColor(190, 198, 210);
+ doc.line(margin, 32, pageWidth - margin, 32);
+
+ doc.setFont('helvetica', 'bold');
+ doc.setFontSize(11);
+ doc.text('DATA PEMERIKSAAN PASIEN', margin, 40);
+
+ const rows = [
+  ['NIK / Nomor Induk Kependudukan', record.NIK],
+  ['Nomor BPJS', record.BPJS],
+  ['Nama pasien', record.nama],
+  ['Usia', record.usia ? record.usia + ' tahun' : '—'],
+  ['Jenis kelamin', record.jk],
+  ['Tanggal pemeriksaan', record.tanggal],
+  ['Jam pemeriksaan', record.jam],
+  ['Suhu tubuh', show(record.suhu, ' °C')],
+  ['Nadi', show(record.nadi, ' x/menit')],
+  ['Frekuensi napas', show(record.rr, ' x/menit')],
+  ['SpO2', show(record.spo2, '%')],
+  ['Catatan pasien', record.catatan]
+ ];
+
+ doc.autoTable({
+  startY: 44,
+  head: [['Komponen pemeriksaan', 'Hasil pemeriksaan']],
+  body: rows.map(([label, value]) => [label, value === undefined || value === null || value === '' ? '—' : String(value)]),
+  theme: 'grid',
+  margin: { left: margin, right: margin, bottom: 18 },
+  styles: { font: 'helvetica', fontSize: 9, cellPadding: 3, overflow: 'linebreak', valign: 'top' },
+  headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+  columnStyles: { 0: { cellWidth: 62, fontStyle: 'bold' }, 1: { cellWidth: 'auto' } },
+  didDrawPage: () => {
+   const pageCount = doc.internal.getNumberOfPages();
+   doc.setFontSize(8);
+   doc.setTextColor(110);
+   doc.text('Dokumen rekam medis SapaSehatMU', margin, doc.internal.pageSize.getHeight() - 9);
+   doc.text('Halaman ' + doc.internal.getCurrentPageInfo().pageNumber + ' dari ' + pageCount,
+    pageWidth - margin, doc.internal.pageSize.getHeight() - 9, { align: 'right' });
+  }
+ });
+
+ doc.save(filename(record) + '.pdf');
+}
+function printRecord(record) {
+ const area = document.getElementById('printArea');
+ const report = new DOMParser().parseFromString(reportHTML(record), 'text/html');
+
+ // Kosongkan area cetak, lalu salin CSS dan isi laporan yang dipilih saja.
+ area.replaceChildren();
+ report.querySelectorAll('style').forEach(style => {
+  area.appendChild(style.cloneNode(true));
+ });
+ const content = document.createElement('div');
+ Array.from(report.body.children).forEach(node => {
+  content.appendChild(node.cloneNode(true));
+ });
+ area.appendChild(content);
+
+ // Tunggu browser memperbarui layout sebelum membuka dialog cetak.
+ requestAnimationFrame(() => {
+  requestAnimationFrame(() => window.print());
+ });
+}
+function render() {
+ const body = document.getElementById('records');
+ const data = getRecords();
+ body.innerHTML = '';
+ if (!data.length) {
+  body.innerHTML = '<tr><td colspan="5" class="empty">Belum ada data pemeriksaan.</td></tr>';
+  return;
+ }
+ data.slice().reverse().forEach((record, reverseIndex) => {
+  const actualIndex = data.length - 1 - reverseIndex;
+  const tr = document.createElement('tr');
+  const values = [
+   `<strong>${safe(record.nama)}</strong><br><small>${safe(record.tanggal)} ${safe(record.jam || '')}</small>`,
+   `NIK: ${safe(record.NIK)}<br>Usia: ${safe(show(record.usia, ' tahun'))}<br>Jenis kelamin: ${safe(record.jk || '—')}`,
+   `Suhu: ${safe(show(record.suhu, ' °C'))}<br>Nadi: ${safe(show(record.nadi, ' x/menit'))}<br>RR: ${safe(show(record.rr, ' x/menit'))}<br>SpO₂: ${safe(show(record.spo2, '%'))}`,
+   safe(record.catatan || '—')
+  ];
+  values.forEach(value => {
+   const td = document.createElement('td');
+   td.innerHTML = value;
+   tr.appendChild(td);
+  });
+  const action = document.createElement('td');
+  action.className = 'row-actions';
+  const download = document.createElement('button');
+  download.type = 'button'; download.className = 'download'; download.textContent = 'Unduh PDF';
+  download.addEventListener('click', () => downloadRecord(record));
+  const print = document.createElement('button');
+  print.type = 'button'; print.className = 'print'; print.textContent = 'Cetak';
+  print.addEventListener('click', () => printRecord(record));
+  const remove = document.createElement('button');
+  remove.type = 'button'; remove.className = 'danger'; remove.textContent = 'Hapus';
+  remove.addEventListener('click', () => {
+   if (confirm('Hapus catatan pemeriksaan pasien ini?')) {
+    const latest = getRecords();
+    // Cocokkan berdasarkan isi rekaman agar indeks tetap benar pada tampilan terbalik.
+    if (actualIndex < latest.length) {
+     latest.splice(actualIndex, 1);
+     saveRecords(latest);
+     render();
+    }
+   }
+  });
+  action.append(download, print, remove);
+  tr.appendChild(action);
+  body.appendChild(tr);
+ });
+}
+form.addEventListener('submit', event => {
+ event.preventDefault();
+ const record = {};
+ fields.forEach(id => record[id] = val(id));
+ const data = getRecords();
+ data.push(record);
+ saveRecords(data);
+ form.reset();
+ document.getElementById('tanggal').value = new Date().toLocaleDateString('en-CA');
+ render();
+ alert('Data pemeriksaan berhasil disimpan di browser ini.');
+});
+form.addEventListener('reset', () => {
+ setTimeout(() => { document.getElementById('tanggal').value = new Date().toLocaleDateString('en-CA'); }, 0);
+});
+render();
+</script>
+</body>
+</html>
