@@ -135,7 +135,7 @@ function reportHTML(record) {
  <h2>Data Pemeriksaan Pasien</h2><table>
  ${rows.map(([label,value]) => `<tr><th>${safe(label)}</th><td>${safe(value || '—')}</td></tr>`).join('')}
  </table>
- <p class="foot">Dokumen ini dibuat dari data pemeriksaan yang diinput pada aplikasi Kesehatanmu.</p>
+ <p class="foot">Dokumen ini dibuat dari data pemeriksaan yang diinput pada website SapaSehatMU.</p>
  </body></html>`;
 }
 function filename(record) {
@@ -155,7 +155,7 @@ function downloadRecord(record) {
 
  doc.setFont('helvetica', 'bold');
  doc.setFontSize(16);
- doc.text('REKAM MEDIS PEMERIKSAAN KESEHATAN', pageWidth / 2, 20, { align: 'center' });
+ doc.text('Hasil Pemeriksaan Vital Sign', pageWidth / 2, 20, { align: 'center' });
  doc.setFont('helvetica', 'normal');
  doc.setFontSize(10);
  doc.text('Kesehatanmu', pageWidth / 2, 27, { align: 'center' });
@@ -205,8 +205,7 @@ function downloadRecord(record) {
 function printRecord(record) {
  const area = document.getElementById('printArea');
  const report = new DOMParser().parseFromString(reportHTML(record), 'text/html');
-
- // Kosongkan area cetak, lalu salin CSS dan isi laporan yang dipilih saja.
+    
  area.replaceChildren();
  report.querySelectorAll('style').forEach(style => {
   area.appendChild(style.cloneNode(true));
@@ -217,7 +216,6 @@ function printRecord(record) {
  });
  area.appendChild(content);
 
- // Tunggu browser memperbarui layout sebelum membuka dialog cetak.
  requestAnimationFrame(() => {
   requestAnimationFrame(() => window.print());
  });
@@ -227,7 +225,7 @@ function render() {
  const data = getRecords();
  body.innerHTML = '';
  if (!data.length) {
-  body.innerHTML = '<tr><td colspan="5" class="empty">Belum ada data pemeriksaan.</td></tr>';
+  body.innerHTML = '<tr><td colspan="8" class="empty">Belum ada data pemeriksaan.</td></tr>';
   return;
  }
  data.slice().reverse().forEach((record, reverseIndex) => {
@@ -257,7 +255,7 @@ function render() {
   remove.addEventListener('click', () => {
    if (confirm('Hapus catatan pemeriksaan pasien ini?')) {
     const latest = getRecords();
-    // Cocokkan berdasarkan isi rekaman agar indeks tetap benar pada tampilan terbalik.
+
     if (actualIndex < latest.length) {
      latest.splice(actualIndex, 1);
      saveRecords(latest);
