@@ -5,12 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SapaSehatMU — Catatan Pemeriksaan</title>
 <link rel="stylesheet" href="style.css">
+<style>
+    /* Area laporan hanya ditampilkan saat halaman dicetak */
+    #printArea {
+        display: none;
+    }
+
+    @media print {
+        body > header,
+        main > .no-print {
+            display: none !important;
+        }
+
+        #printArea {
+            display: block !important;
+            width: 100%;
+        }
+
+        body {
+            background: #fff !important;
+            margin: 0 !important;
+        }
+
+        main {
+            display: block !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+    }
+</style>
 </head>
 <body>
 
 <header class="hero-banner">
-    <img 
-        src="sapasehat.png" 
+    <img
+        src="sapasehat.png"
+        alt="Header SapaSehatMU"
     >
 </header>
 
