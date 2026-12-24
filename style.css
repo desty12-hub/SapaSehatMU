@@ -32,14 +32,59 @@ button:hover{transform:translateY(-1px);filter:brightness(.98)}
 .danger{background:#fff0f1;color:#bd4354;padding:9px 12px;margin:0 5px 5px 0}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
 table{width:100%;border-collapse:collapse;min-width:800px;font-size:12px}
+
+/* HEADER WEBSITE */
 .hero-banner {
     width: 100%;
+    height: auto;
     overflow: hidden;
+    margin: 0;
+    padding: 0;
 }
 
 .hero-banner img {
     display: block;
     width: 100%;
     height: auto;
-    object-fit: cover;
+    object-fit: contain;
+}
+
+/* TAMPILAN HP */
+@media screen and (max-width: 768px) {
+    .hero-banner {
+        width: 100%;
+        height: auto;
+    }
+
+    .hero-banner img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    main {
+        margin: 15px auto;
+        padding: 0 12px 30px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+/* TAMPILAN HP KECIL */
+@media screen and (max-width: 480px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 16px;
+        border-radius: 14px;
+    }
+
+    h2 {
+        font-size: 18px;
+    }
 }
