@@ -1,45 +1,39 @@
-:root{
- --ink:#172b45;--muted:#718096;--line:#e5edf4;--bg:#f4f8fc;
- --accent:#1479c9;--accent2:#12a6ad;--shadow:0 16px 45px rgba(25,70,110,.07)
+
+:root {
+    --ink: #172b45;
+    --muted: #718096;
+    --line: #e5edf4;
+    --bg: #f4f8fc;
+    --accent: #1479c9;
+    --accent2: #12a6ad;
+    --shadow: 0 16px 45px rgba(25, 70, 110, .07);
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);font-family:"DM Sans","Segoe UI",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
-.hero-banner{
- width:100%;height:clamp(210px,32vw,410px);
- background-image:url("header-sapasehat.png");
- background-size:cover;background-position:center;background-repeat:no-repeat;
- background-color:#0876bd
+
+/* RESET */
+* {
+    box-sizing: border-box;
 }
-main{max-width:1080px;margin:30px auto;padding:0 18px 48px}
-.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px);margin-bottom:22px;box-shadow:var(--shadow)}
-h2{font-size:21px;letter-spacing:-.45px;margin:0 0 20px;font-weight:800;color:#183653}
-.section{font-size:12px;font-weight:800;letter-spacing:.045em;color:#137fa7;margin:25px 0 13px;padding-bottom:9px;border-bottom:1px solid var(--line)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-label{display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#344b63}
-input,select,textarea{width:100%;border:1px solid #dce6ef;border-radius:11px;padding:12px 13px;font:inherit;font-size:13px;background:#fbfdff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
-input::placeholder,textarea::placeholder{color:#9aaabd}
-input:focus,select:focus,textarea:focus{outline:0;border-color:#35b9c7;box-shadow:0 0 0 3px rgba(53,185,199,.13);background:#fff}
-textarea{resize:vertical;min-height:90px}
-small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-button{border:0;border-radius:10px;padding:11px 15px;font-weight:750;cursor:pointer;font-size:12px;transition:transform .15s,filter .15s}
-button:hover{transform:translateY(-1px);filter:brightness(.98)}
-.primary{background:linear-gradient(110deg,#16a9b8,#176bc0);color:#fff;box-shadow:0 7px 16px rgba(23,105,194,.18)}
-.secondary{background:#edf2f7;color:#43566d}
-.download{background:#e1f7f0;color:#087c68;margin:0 5px 5px 0}
-.print{background:#e7f1ff;color:#1769c2;margin:0 5px 5px 0}
-.danger{background:#fff0f1;color:#bd4354;padding:9px 12px;margin:0 5px 5px 0}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
-table{width:100%;border-collapse:collapse;min-width:800px;font-size:12px}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+}
 
 /* HEADER WEBSITE */
 .hero-banner {
     width: 100%;
     height: auto;
-    overflow: hidden;
     margin: 0;
     padding: 0;
+    overflow: hidden;
+    background-color: #0876bd;
 }
 
 .hero-banner img {
@@ -49,8 +43,210 @@ table{width:100%;border-collapse:collapse;min-width:800px;font-size:12px}
     object-fit: contain;
 }
 
-/* TAMPILAN HP */
+/* KONTEN UTAMA */
+main {
+    width: 100%;
+    max-width: 1080px;
+    margin: 30px auto;
+    padding: 0 18px 48px;
+}
+
+/* CARD */
+.card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: clamp(18px, 3vw, 30px);
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+}
+
+/* JUDUL */
+h2 {
+    font-size: 21px;
+    letter-spacing: -.45px;
+    margin: 0 0 20px;
+    font-weight: 800;
+    color: #183653;
+}
+
+/* JUDUL BAGIAN */
+.section {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .045em;
+    color: #137fa7;
+    margin: 25px 0 13px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--line);
+}
+
+/* GRID FORM */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* LABEL */
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    color: #344b63;
+}
+
+/* INPUT FORM */
+input,
+select,
+textarea {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #dce6ef;
+    border-radius: 11px;
+    padding: 12px 13px;
+    font: inherit;
+    font-size: 13px;
+    background: #fbfdff;
+    color: var(--ink);
+    transition: border-color .2s, box-shadow .2s;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9aaabd;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 0;
+    border-color: #35b9c7;
+    box-shadow: 0 0 0 3px rgba(53, 185, 199, .13);
+    background: #fff;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* TOMBOL */
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+button {
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 15px;
+    font-weight: 750;
+    cursor: pointer;
+    font-size: 12px;
+    transition: transform .15s, filter .15s;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    filter: brightness(.98);
+}
+
+.primary {
+    background: linear-gradient(110deg, #16a9b8, #176bc0);
+    color: #fff;
+    box-shadow: 0 7px 16px rgba(23, 105, 194, .18);
+}
+
+.secondary {
+    background: #edf2f7;
+    color: #43566d;
+}
+
+.download {
+    background: #e1f7f0;
+    color: #087c68;
+    margin: 0 5px 5px 0;
+}
+
+.print {
+    background: #e7f1ff;
+    color: #1769c2;
+    margin: 0 5px 5px 0;
+}
+
+.danger {
+    background: #fff0f1;
+    color: #bd4354;
+    padding: 9px 12px;
+    margin: 0 5px 5px 0;
+}
+
+/* TABEL RIWAYAT */
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    -webkit-overflow-scrolling: touch;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+    font-size: 12px;
+}
+
+/* TABLET */
 @media screen and (max-width: 768px) {
+
+    .hero-banner {
+        width: 100%;
+    }
+
+    .hero-banner img {
+        width: 100%;
+        height: auto;
+    }
+
+    main {
+        margin: 18px auto;
+        padding: 0 14px 35px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .card {
+        padding: 20px;
+        border-radius: 16px;
+    }
+
+    h2 {
+        font-size: 19px;
+    }
+}
+
+/* HP */
+@media screen and (max-width: 480px) {
+
+    body {
+        font-size: 14px;
+    }
+
     .hero-banner {
         width: 100%;
         height: auto;
@@ -63,28 +259,87 @@ table{width:100%;border-collapse:collapse;min-width:800px;font-size:12px}
     }
 
     main {
-        margin: 15px auto;
-        padding: 0 12px 30px;
+        margin: 12px auto;
+        padding: 0 10px 25px;
     }
 
-    .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-}
-
-/* TAMPILAN HP KECIL */
-@media screen and (max-width: 480px) {
     .grid {
         grid-template-columns: 1fr;
+        gap: 12px;
     }
 
     .card {
         padding: 16px;
+        margin-bottom: 15px;
         border-radius: 14px;
     }
 
     h2 {
         font-size: 18px;
+        margin-bottom: 16px;
+    }
+
+    .section {
+        font-size: 11px;
+        margin-top: 20px;
+    }
+
+    input,
+    select,
+    textarea {
+        font-size: 14px;
+        padding: 12px;
+    }
+
+    .actions {
+        gap: 8px;
+    }
+
+    .actions button {
+        flex: 1 1 auto;
+    }
+
+    button {
+        min-height: 40px;
+    }
+
+    table {
+        font-size: 11px;
+    }
+}
+
+/* CETAK */
+@media print {
+    body {
+        background: white;
+    }
+
+    .hero-banner {
+        display: none;
+    }
+
+    main {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+
+    button,
+    .actions {
+        display: none !important;
+    }
+
+    .table-wrap {
+        overflow: visible;
+    }
+
+    table {
+        min-width: 0;
+        width: 100%;
     }
 }
