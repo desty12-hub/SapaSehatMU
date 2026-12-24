@@ -88,6 +88,20 @@ h2 {
     gap: 16px;
 }
 
+
+/* INPUT TEKANAN DARAH */
+.bp-field label {
+    color: #137fa7;
+}
+
+.bp-field input {
+    border-color: #cfe5ef;
+}
+
+.bp-field input:focus {
+    border-color: #35b9c7;
+}
+
 /* LABEL */
 label {
     display: block;
