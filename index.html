@@ -64,6 +64,8 @@
 <div><label for="suhu">Suhu tubuh (°C)</label><input id="suhu" type="number" min="25" max="45" step="0.1" placeholder="Contoh: 36.5"></div>
 <div><label for="nadi">Nadi (x/menit)</label><input id="nadi" type="number" min="0" placeholder="Contoh: 80"></div>
 <div><label for="rr">Frekuensi napas (x/menit)</label><input id="rr" type="number" min="0" placeholder="Contoh: 20"></div>
+<div class="bp-field"><label for="sistolik">Tekanan darah sistolik (mmHg)</label><input id="sistolik" type="number" min="0" placeholder="Contoh: 120"></div>
+<div class="bp-field"><label for="diastolik">Tekanan darah diastolik (mmHg)</label><input id="diastolik" type="number" min="0" placeholder="Contoh: 80"></div>
 <div><label for="spo2">SpO₂ (%)</label><input id="spo2" type="number" min="0" max="100" placeholder="Contoh: 98"></div>
 </div>
 <div class="section">Keterangan</div>
@@ -82,11 +84,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 <script>
 const form = document.getElementById('healthForm');
-const fields = ['NIK','BPJS','nama','usia','jk','tanggal','jam','suhu','nadi','rr','spo2','catatan'];
+const fields = ['NIK','BPJS','nama','usia','jk','tanggal','jam','suhu','nadi','rr','sistolik','diastolik','spo2','catatan'];
 const labels = {
  NIK:'NIK / Nomor Induk Kependudukan',BPJS : 'Nomor BPJS', nama:'Nama pasien', usia:'Usia', jk:'Jenis kelamin',
  tanggal:'Tanggal pemeriksaan', jam:'Jam pemeriksaan', suhu:'Suhu tubuh', nadi:'Nadi',
- rr:'Frekuensi napas', spo2:'SpO₂', catatan:'Catatan pasien'
+ rr:'Frekuensi napas', sistolik:'Tekanan darah sistolik', diastolik:'Tekanan darah diastolik', spo2:'SpO₂', catatan:'Catatan pasien'
 };
 document.getElementById('tanggal').value = new Date().toLocaleDateString('en-CA');
 
@@ -118,6 +120,8 @@ function reportHTML(record) {
   ['Suhu tubuh', show(record.suhu, ' °C')],
   ['Nadi', show(record.nadi, ' x/menit')],
   ['Frekuensi napas', show(record.rr, ' x/menit')],
+  ['Tekanan darah sistolik', show(record.sistolik, ' mmHg')],
+  ['Tekanan darah diastolik', show(record.diastolik, ' mmHg')],
   ['SpO₂', show(record.spo2, '%')],
   ['Catatan pasien', record.catatan]
  ];
@@ -177,6 +181,8 @@ function downloadRecord(record) {
   ['Suhu tubuh', show(record.suhu, ' °C')],
   ['Nadi', show(record.nadi, ' x/menit')],
   ['Frekuensi napas', show(record.rr, ' x/menit')],
+  ['Tekanan darah sistolik', show(record.sistolik, ' mmHg')],
+  ['Tekanan darah diastolik', show(record.diastolik, ' mmHg')],
   ['SpO2', show(record.spo2, '%')],
   ['Catatan pasien', record.catatan]
  ];
@@ -234,7 +240,7 @@ function render() {
   const values = [
    `<strong>${safe(record.nama)}</strong><br><small>${safe(record.tanggal)} ${safe(record.jam || '')}</small>`,
    `NIK: ${safe(record.NIK)}<br>Usia: ${safe(show(record.usia, ' tahun'))}<br>Jenis kelamin: ${safe(record.jk || '—')}`,
-   `Suhu: ${safe(show(record.suhu, ' °C'))}<br>Nadi: ${safe(show(record.nadi, ' x/menit'))}<br>RR: ${safe(show(record.rr, ' x/menit'))}<br>SpO₂: ${safe(show(record.spo2, '%'))}`,
+   `Suhu: ${safe(show(record.suhu, ' °C'))}<br>Nadi: ${safe(show(record.nadi, ' x/menit'))}<br>RR: ${safe(show(record.rr, ' x/menit'))}<br>Tekanan darah: ${safe(show(record.sistolik))}/${safe(show(record.diastolik))} mmHg<br>SpO₂: ${safe(show(record.spo2, '%'))}`,
    safe(record.catatan || '—')
   ];
   values.forEach(value => {
